@@ -13,6 +13,24 @@
     "description": "TXO-specific redaction patterns with flexible dash/underscore matching",
     "patterns": [
       {
+        "name": "authorization-header",
+        "pattern": "(?i)(authorization[\"']?\\s*[:=]\\s*[\"']?(?:basic|bearer|digest|negotiate)\\s+)[^\\s\"',;]+",
+        "replacement": "\\1[REDACTED]",
+        "description": "An Authorization header in any form: the scheme stays, the credential goes"
+      },
+      {
+        "name": "keyed-secret",
+        "pattern": "(?i)([\"']?[a-z0-9_.-]*(?:password|passwd|pwd|secret|token|api[-_]?key|access[-_]?key|account[-_]?key|private[-_]?key)s?[\"']?\\s*[:=]\\s*)(?:\"[^\"]*\"|'[^']*'|[^\\s,;&})\\]]+)",
+        "replacement": "\\1[REDACTED]",
+        "description": "Any key whose name ends in password, secret, token or key, with : or =, quoted or not - covers JSON, a Python dict or dataclass repr, headers (X-Api-Key: ...), and the underscore our config loader puts before a secret's name. Errs on the safe side: max_tokens=5 is redacted too"
+      },
+      {
+        "name": "url-signature",
+        "pattern": "(?i)([?&](?:sig|signature|code)=)[^&\\s\"']+",
+        "replacement": "\\1[REDACTED]",
+        "description": "Signed-URL and OAuth code parameters"
+      },
+      {
         "name": "bearer-token",
         "pattern": "Bearer\\s+[A-Za-z0-9\\-._~+/]+=*",
         "replacement": "Bearer [REDACTED]",

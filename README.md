@@ -1,412 +1,262 @@
-# Txo Python Template v3.3.0
+# TXO Python skeleton
 
-> **Problem Solved**: Consistent, secure, production-ready Python automation with AI-assisted development workflow  
-> **Get Running**: 5 minutes from GitHub template to first script execution in PyCharm  
+A small, working starting point for a TXO Python repo that calls APIs. Copy it, rename one package, and you
+have the patterns in place before the first line of your own code:
 
-## What This Solves
+- **`org_id` and `env_type`** are the two mandatory arguments of every script. They pick the config files and
+  are on every line in the log file.
+- **Configuration in layers, checked by schema.** A missing key or file stops the script with a message that
+  names it. No value has a default in code.
+- **A logger that will not run unredacted.** Without its redaction file it refuses to start. Redaction works
+  by pattern (`config/log-redaction-patterns.json`), so it is as good as its patterns: do not log a secret on
+  purpose, and add a pattern when you meet a new shape.
+- **API behaviour included.** Timeouts, retries, backoff, jitter and a rate limit come from configuration. A
+  client cannot be built without them.
 
-**Before Txo Template**:
+The rules behind this live in `txo-ai` (the Python setup ADR and the Python hard rules). This repository holds
+no AI material: a repo started from it gets `ai/` and `CLAUDE.md` from the latest `txo-ai`.
 
-- ❌ Scripts break across environments (dev vs prod)
-- ❌ Secrets accidentally committed to git
-- ❌ Inconsistent logging makes debugging impossible
-- ❌ AI generates non-compliant code patterns
+## Start a repo from this skeleton
 
-**After Txo Template**:
+Needs Python 3.14 or later, [uv](https://docs.astral.sh/uv/) and, for the binary file types in `.gitattributes`, git-lfs.
 
-- ✅ Consistent behavior across all environments
-- ✅ Mandatory security patterns (never leak tokens)
-- ✅ AI workflow with automatic compliance validation
-- ✅ Multi-sheet Excel reports with UTC timestamps
+1. Copy what git tracks into the new repo — from a clean clone: `git archive HEAD | tar -x -C <new-repo>`.
+   (A plain copy also brings `.venv/` and the tools' caches; leave those behind.)
+2. Rename the example, everywhere it is named:
+   - the directory `src/example_app/`;
+   - `pyproject.toml`: `name`, and `packages` under `[tool.hatch.build.targets.wheel]`;
+   - `src/<your_app>/__main__.py`: `APP`, the logger's name, the import and the docstring;
+   - the imports in `tests/`;
+   - `.idea/txo-python-template.iml` and its line in `.idea/modules.xml`.
+3. Make the secrets file for the demo deployment (it is ignored by git):
+   `cp config/templates/org-env-config-secrets_example.json config/demo-test-config-secrets.json`
+4. `uv sync`, then `uv run pytest -q` and `uv run ruff check .` — both must be clean before you change anything.
+5. `uv run python -m example_app demo test --dry-run` — builds config, logging and the client, calls nothing.
+6. For AI-assisted work, bring in `ai/` and `CLAUDE.md` from `txo-ai` now.
 
----
-
-## Getting Started from GitHub
-
-### Step 1: Create Your Project (1 minute)
-
-**On GitHub**:
-
-1. Navigate to [txo-python-template](https://github.com/tentixo/txo-python-template)
-2. Click green **"Use this template"** button (top right, requires login)
-3. Choose **"Create a new repository"**
-4. Fill in:
-   - **Repository name**: `my-automation-scripts` (your choice)
-   - **Description**: (optional)
-   - **Public/Private**: Your preference
-5. Click **"Create repository"**
-
-**Result**: You now have your own copy to customize freely!
-
-### Step 2: Open in PyCharm (1 minute)
-
-**Two options**:
-
-**Option A: Clone in PyCharm** (Recommended for beginners):
-
-1. Open PyCharm
-2. **File** → **New** → **Project from Version Control**
-3. Paste your repository URL: `https://github.com/YOUR-USERNAME/my-automation-scripts`
-4. Choose local directory
-5. Click **Clone**
-
-**Option B: GitHub Desktop** (If you use it):
-
-1. Click green **"Code"** button on GitHub
-2. **Open with GitHub Desktop**
-3. Clone to local folder
-4. **File** → **Open** in PyCharm → Select cloned folder
-
----
-
-## Quick Start in PyCharm (5 Minutes)
-
-### 1. Setup Configuration Files (30 seconds)
-
-**In PyCharm Project Explorer**:
-
-1. Expand **config/** folder
-2. Right-click **`org-env-config_example.json`** → **Copy**
-3. Right-click **config/** folder → **Paste**
-4. Name it: `demo-test-config.json`
-5. Repeat for **`org-env-config-secrets_example.json`** → `demo-test-config-secrets.json`
-
-**Why these names?**
-
-- `demo` = organization ID (Txo pattern: identifies which company/team)
-- `test` = environment type (Txo pattern: dev/test/prod)
-- Pattern: `{org-id}-{env-type}-config.json` (MANDATORY in Txo)
-
-**Result**: Templates work as-is for demo scripts!
-
-### 2. Run Your First Script (1 minute)
-
-**In PyCharm**:
-
-1. Open `src/try_me_script.py` in editor
-2. **Right-click** anywhere in the file
-3. Select **"Modify Run Configuration..."**
-4. In **Parameters** field, enter: `demo test`
-   - `demo` = org_id (matches config file name)
-   - `test` = env_type (matches config file name)
-5. Click **OK**
-6. Click green **▶ Run** button (top right)
-
-**Expected results**:
+## What is where
 
 ```
-✅ Successfully fetched 30 repositories from GitHub API
-✅ Saved to: output/demo-test-github-repos_2025-11-02T143022Z.json
-```
-
-**What you learned**:
-
-- ✅ Txo scripts require **org_id** and **env_type** (hard-fail, no defaults)
-- ✅ Configuration files must match: `{org-id}-{env-type}-config.json`
-- ✅ Output files include org-env in name: `demo-test-*.json`
-
-### 3. Verify Output File (30 seconds)
-
-**In PyCharm Project Explorer**:
-
-1. Expand **output/** folder
-2. Find file: `demo-test-github-repos_TIMESTAMP.json`
-3. Double-click to open
-4. See JSON data from GitHub API
-
-**Txo Pattern**: Every run creates timestamped file (no overwrites)
-
-### 4. Optional: Test Multi-Sheet Excel (2 minutes)
-
-**Open Python Console in PyCharm** (bottom toolbar):
-
-```python
-from utils.load_n_save import TxoDataHandler
-from utils.path_helpers import Dir
-import pandas as pd
-
-sheets = {
-    "Summary": pd.DataFrame({"metric": ["success"], "count": [10]}),
-    "Details": pd.DataFrame({"item": ["test"], "status": ["ok"]})
-}
-
-data_handler = TxoDataHandler()
-path = data_handler.save_with_timestamp(sheets, Dir.OUTPUT, "test.xlsx", add_timestamp=True)
-print(f"Created: {path}")
-```
-
-**Result**: `output/test_2025-11-02T143022Z.xlsx` with 2 sheets
-
----
-
-## Advanced: Command Line Usage
-
-**For experienced developers** who prefer terminal:
-
-### Running Scripts via Command Line
-
-```bash
-# Requires PYTHONPATH set (tells Python where to find utils/)
-PYTHONPATH=. python src/try_me_script.py demo test
-
-# With your own config
-PYTHONPATH=. python src/your_script.py mycompany prod
-```
-
-### Setup Configuration via Command Line
-
-```bash
-# Copy templates
-cp config/org-env-config_example.json config/demo-test-config.json
-cp config/org-env-config-secrets_example.json config/demo-test-config-secrets.json
-```
-
-**Note**: PyCharm handles PYTHONPATH automatically - beginners should use PyCharm workflow above.
-
-### AI-Assisted Development
-
-```bash
-# Generate Txo-compliant scripts using enhanced AI workflow
-# 1. Use ai/prompts/script-ai-prompt-template_v3.3.md
-# 2. Follow 8-phase validation process
-# 3. Run compliance check: PYTHONPATH=. python utils/validate_tko_compliance.py src/your_script.py
-```
-
----
-
-## Updating Dependencies
-
-### Check for Updates
-```bash
-# See what packages have newer versions available
-uv pip list --outdated
-```
-
-### Update Packages (Updates pyproject.toml automatically)
-```bash
-# Update a single package
-uv remove pandas && uv add pandas
-
-# Update multiple packages at once (recommended before releases)
-uv remove jsonschema && uv add jsonschema && \
-uv remove pandas && uv add pandas && \
-uv remove pyyaml && uv add pyyaml && \
-uv remove xai-sdk && uv add xai-sdk
-
-# Verify everything still works
-uv sync
-python -c "import jsonschema; import pandas; import yaml; import xai_sdk; print('✅ All imports successful')"
-```
-
-**What happens**:
-- `uv remove` uninstalls the package
-- `uv add` installs latest version AND updates `pyproject.toml` with new `>=` constraint
-- Example: `pandas>=2.3.0` becomes `pandas>=2.3.3`
-
-**When to update**:
-- Before major releases (like v3.3.0)
-- When security updates are available
-- After adding new features that need newer package versions
-
-**PyCharm users**: Open Terminal (bottom toolbar) and run these commands
-
----
-
-## Configuration Overview
-
-### Required Files
-
-```bash
+pyproject.toml  .python-version  uv.lock
+packages/txo-core/     the shared code and its tests — see below
+src/example_app/       the example: one API worker, started through the runner
+tests/                 smoke tests of the checked-in config and the example
 config/
-├── {org}-{env}-config.json           # Main settings
-├── {org}-{env}-config-secrets.json   # API keys (gitignored)
-├── logging-config.json               # Logging setup
-└── log-redaction-patterns.json       # Security patterns
+  global-config.json            what holds for this repo, checked in
+  demo-test-config.json         one deployment: org "demo", environment "test"
+  logging-config.json
+  log-redaction-patterns.json
+  templates/                    copy these to make a new deployment's files
+schemas/               one schema per config file
+data/  files/          tracked: input you keep
+sidecars/              special cases to copy when needed (OData) — not part of the core
+code_inspection/       PyCharm's inspection results, kept apart; contents ignored
+logs/  output/  tmp/   made when the code runs; ignored
 ```
 
-### Basic Configuration Structure
+Add a directory when the repo needs it, not before.
+
+## Configuration
+
+Three files are merged, later over earlier, key by key:
+
+| File | Holds | In git |
+|---|---|---|
+| `config/global-config.json` | what is the same for every deployment of this repo | yes |
+| `config/{org}-{env}-config.json` | one deployment | yes, unless it holds a secret |
+| `config/{org}-{env}-config-secrets.json` | secrets, flat | **never** |
+
+Each secret reaches the code with an underscore in front: `example-api-key` is read as `config["_example-api-key"]`.
+
+### API behaviour: a base with overrides
+
+`script-behavior.api` in `global-config.json` is the base every API starts from. All eight settings are
+required there. An API that behaves like the rest is not mentioned anywhere else. One that differs states only
+its difference:
 
 ```json
-{
-  "global": {
-    "api-base-url": "https://api.example.com",
-    "timeout-seconds": 30
-  },
-  "script-behavior": {
-    "rate-limiting": {
-      "enabled": false,
-      "calls-per-second": 10
-    }
-  }
+"script-behavior": {
+  "parallel-workers": 1,
+  "api":  { "timeout-seconds": 60, "max-retries": 5, "backoff-seconds": 2.0, "backoff-max-seconds": 120,
+            "jitter-min-factor": 0.7, "jitter-max-factor": 1.3, "requests-per-second": 5, "burst": 5 },
+  "apis": { "clockify": { "requests-per-second": 10, "burst": 10 } }
 }
 ```
 
-**Full configuration options**: See [in-depth-readme.md](in-depth-readme.md)
+A misspelled setting is refused, and so is a misspelled API name: a name under `apis` must be one the repo
+declares under `endpoints`. When a client is built, one log line says which values it got and which of them
+are overrides.
 
----
+What the client does with them:
 
-## Understanding Output Files
+- GET, PUT and DELETE are retried on 429, 500, 502, 503, 504, timeouts and connection errors.
+- **POST and PATCH are retried only on 429.** A POST that timed out may have succeeded; sending it again
+  creates a duplicate. The error says the outcome is unknown; the caller decides.
+- `Retry-After` is honoured, and one longer than `backoff-max-seconds` is an error rather than a long sleep.
+- A client sends its credentials to its own host only. An absolute URL to another host — from a next-page
+  link or a config value — is refused.
+- One slow operation can have its own timeout: `client.post_json(url, payload, timeout_seconds=...)`, with the
+  number read from configuration.
 
-Txo scripts generate files with consistent patterns:
+## Logging
 
-### Filename Pattern
+A module asks for a logger the standard way and never sets anything up:
 
-```
-{org-id}-{env-type}-{description}_{UTC-timestamp}.{extension}
-```
-
-### Where Files Go
-
-| Directory             | UTC Timestamp? | Purpose                  | Example                                    |
-|-----------------------|----------------|--------------------------|--------------------------------------------|
-| `output/`             | ✅ Always       | Final results, reports   | `demo-test-report_2025-11-01T143022Z.xlsx` |
-| `tmp/`                | ✅ Usually      | Temporary files          | `demo-test-cache_2025-11-01T143022Z.json`  |
-| `generated_payloads/` | ❌ Never        | For human validation     | `demo-test-create-user.json`               |
-| `payloads/`           | ❌ Never        | Validated, ready to send | `demo-test-create-user.json`               |
-| `logs/`               | ✅ Always       | Debug logs               | `demo-test-script_2025-11-01T143022Z.log`  |
-
-**Why timestamps?**
-
-- Each run creates unique file (no overwrites)
-- Easy to find results from specific runs
-- Debugging: "Check output from your 2pm run"
-
-**Why no timestamps for payloads?**
-
-- Human validation workflow requires stable filenames
-- Always use latest version (overwrites intentionally)
-
-### Finding Your Files
-
-```bash
-# Latest output for org-env
-ls -t output/demo-test-* | head -1
-
-# All outputs from today
-ls output/*2025-11-01*
+```python
+import logging
+log = logging.getLogger(__name__)
 ```
 
----
-
-## Logging Contract
-
-### Key Log Messages
-
-```bash
-# Success indicators
-✅ All 150 operations successful: 75 created, 75 updated
-✅ Saved 10 repositories to: output/report_2025-09-28T123456Z.json
-
-# External API context (when applicable)
-[BC-Prod/Contoso/CustomerAPI] Retrieved 150 customers
-
-# Simple local operations
-Processing customer data from CSV
-```
-
----
-
-## ProcessingResults Summary
-
-### Success Examples
-
-```bash
-✅ All 150 operations successful: 75 created, 75 updated
-✅ Completed with warnings: 145 successful, 5 skipped (expected)
-```
-
-### Failure Examples
-
-```bash
-❌ Completed with 10 failures: 140 created, 10 failed
-❌ Configuration error: Missing required field 'api-base-url'
-```
-
----
-
-## Document Versioning and old/ Directories
-
-### How Versioning Works
-
-Txo uses semantic versioning in filenames:
-
-- `txo-business-adr_v3.3.md` - Current version
-- `utils-quick-reference_v3.3.md` - Current version
-
-### old/ Directory Pattern (ADR-AI002)
-
-**What**: When documents are superseded, old versions move to `old/` subdirectories
-
-**Locations**:
+The runner sets logging up once. Every line in the log file then carries the app name and a context (the
+console shows the context without the app name):
 
 ```
-ai/old/                  # Superseded working documents
-ai/decided/old/          # Superseded ADRs and templates
-ai/prompts/old/          # Superseded prompt templates
-ai/reports/old/          # Superseded reports
+2026-12-29T14:03:07.123Z WARNING  example-app [demo-test → example] txo_core.http: GET items: HTTP 503 — retrying in 2.1s
 ```
 
-**Manual workflow**:
+- `demo-test` is where the run came from: `org_id` and `env_type`, set by the runner.
+- `→ example` is where a call went: the client's `target`, there for as long as the call lasts. Give a client
+  the label a reader of the log needs, for Business Central the environment and company.
+- Your own code can add to it: `with log_context(batch=3): ...`, or `set_context(...)` for the rest of the run.
 
-```bash
-# When v3.4 is created, user archives v3.3
-mkdir -p ai/decided/old
-mv ai/decided/utils-quick-reference_v3.2.md ai/decided/old/
+An error from a call names its target too (`[→ example] GET … HTTP 404`), because it is logged after the
+call has ended.
+
+The logger also works with none of this — a test or a small tool calls `setup_logging(paths, app="my-tool")`
+and logs. Its `logging-config.json` then names its file with `{app}` only; the one shipped here uses
+`{org_id}` and `{env_type}`, which the runner sets. What the logger never does is run without
+`config/log-redaction-patterns.json`.
+
+## Working over several environments at once
+
+```python
+from txo_core.parallel import run_parallel
+
+outcomes = run_parallel(environments, work, max_workers=config["script-behavior"]["parallel-workers"])
 ```
 
-**AI behavior**: AI assistants automatically ignore `**/old/` directories unless explicitly instructed
+Each worker keeps the run's context and its own target; lines from two environments never carry each other's
+label. One environment failing does not stop the others — and does not pass unnoticed: when all are done and
+any failed, `run_parallel` raises `PartialFailure` (it carries every outcome). A script that means to go on
+after a failure catches it and says why.
 
-**Why**: Keeps workspace clean while preserving history for reference
+## Files and directories
 
----
+Load and save JSON and text by directory name and file name — never by a hand-built path:
 
-## Troubleshooting
+```python
+from txo_core.files import load_json, save_json
+from txo_core.paths import Dir
 
-### PyCharm-Specific Issues
+customers = load_json(paths, Dir.DATA, "customers.json")
+save_json(paths, Dir.OUTPUT, "report.json", report, utc_suffix=True)   # output/report_2026-12-29T143045Z.json
+```
 
-**"Parameters field is empty after restart"**
+`utc_suffix` is always stated. `True` keeps every run's file apart; `False` means this name is the latest
+result and replaces the one before.
 
-- PyCharm doesn't save parameters if you just type them once
-- Must use **"Modify Run Configuration..."** (as shown in Quick Start Step 2)
-- Saved configurations persist across PyCharm restarts
+The standard directory names are in one place, `Dir` in `packages/txo-core/src/txo_core/paths.py`. **A repo
+that needs a directory of its own does not edit the core.** It declares its names the same way in its own
+code, and uses them wherever a `Dir` is used:
 
-**"Script runs but says 'Config file not found'"**
+```python
+# src/<your_app>/dirs.py
+from enum import StrEnum
 
-- Check file is named exactly: `demo-test-config.json` (not `demo-testconfig.json`)
-- Check file is in `config/` folder (not root or src/)
-- Parameters must match filename: If file is `mycompany-prod-config.json`, parameters should be `mycompany prod`
+class AppDir(StrEnum):
+    PAYLOADS = "payloads"
 
-**"ModuleNotFoundError: No module named 'utils'"**
+save_json(paths, AppDir.PAYLOADS, "order.json", order, utc_suffix=False)
+```
 
-- In PyCharm: This shouldn't happen (auto-configured)
-- If it does: **File** → **Settings** → **Project** → **Project Structure** → Mark project root as "Sources Root"
+A bare string (`"payloads"`) is refused, so every directory a repo uses is named in one of two places.
 
-**"Import error: pandas, openpyxl, requests"**
+## Waiting for a long-running operation
 
-- Open PyCharm **Terminal** (bottom toolbar)
-- Run: `pip install -r requirements.txt` (or `uv pip install -r pyproject.toml`)
+Some APIs answer "accepted" and finish later. One small function, called only where a script needs it:
 
-### General Issues
+```python
+from txo_core.wait import WaitPolicy, wait_until
 
-| Problem                           | Solution                                                                     |
-|-----------------------------------|------------------------------------------------------------------------------|
-| `Config file not found`           | Copy example files from `config/` directory (see Quick Start Step 1)         |
-| `Invalid category 'output'`       | Use `Dir.OUTPUT` instead of `'output'` string                                |
-| `Import error: cannot import Dir` | Use `PYTHONPATH=.` when running from command line (PyCharm users: see above) |
-| `Txo compliance violations`       | Run `PYTHONPATH=. python utils/validate_tko_compliance.py src/script.py`     |
+def status() -> dict | None:
+    reply = client.get_json(f"imports({import_id})")
+    return reply if reply["state"] in ("Completed", "Failed") else None    # None = not yet
 
----
+result = wait_until(status, what=f"import {import_id}",
+                    policy=WaitPolicy.from_config(config["script-behavior"]["wait"]))
+```
 
-## When You Need More
+How often it asks and when it gives up come from `script-behavior.wait`. Giving up is an error, not a quiet
+return. There is no `async`/`await` here: the code is synchronous, and several things at once go through
+`run_parallel`.
 
-- **Architecture & Customization**: [in-depth-readme.md](in-depth-readme.md)
-- **Function Reference**: `ai/decided/utils-quick-reference_v3.3.md`
-- **AI Development Workflow**: `ai/prompts/script-ai-prompt-template_v3.3.md`
-- **Architecture Decisions**: `ai/decided/txo-business-adr_v3.3.md`
+## When something goes wrong
 
----
+Every error says what went wrong, with the name or value at fault, and how to fix it:
 
-**Version:** v3.3.0
-**Last Updated:** 2025-11-02
-**Domain:** Txo Framework
-**Purpose:** 15-minute success for new developers
+```
+CRITICAL example-app [demo-test] txo_core.runner: ConfigError: Missing mandatory file: …/config/demo-test-config-secrets.json
+CRITICAL example-app [demo-test] txo_core.runner: How to fix: Copy the matching *_example.json from config/templates/ to config/demo-test-config-secrets.json and fill it in.
+```
+
+When you raise one yourself, say both: `raise ConfigError("what, with the value", fix="what to do")`.
+
+## Sidecars: special cases, outside the core
+
+`sidecars/` holds one file per special case, each with its instructions at the top. Nothing imports them. A
+repo that needs one copies that file into its own `src/<your_app>/`, and from then on it is the repo's code.
+They are tested here, so each is known to work with the current `txo-core`.
+
+- `sidecars/odata.py` — for an OData API (Business Central, Dynamics 365): a `$filter` with values quoted
+  correctly, paging by `@odata.nextLink`, and the `$metadata` document with its collections.
+
+## txo-core
+
+`packages/txo-core/` is the shared code. It raises and never exits or prints; only the runner turns an error
+into an exit code (0 ok, 1 other, 2 config, 3 security, 4 API).
+
+Each module does one thing, and depends only on modules above it in this list:
+
+| Layer | Module | What it is for |
+|---|---|---|
+| 1 Foundation | `errors` | every error, each with how to fix it |
+| | `paths` | the project's directories by name (`Dir`) |
+| 2 Run | `context` | `org_id` and `env_type` from the command line |
+| | `config` | the three config layers, checked by schema |
+| | `logs` | logging set up once, redacted, with the context bag |
+| 3 Work | `files` | load and save JSON and text |
+| | `auth` | API key, OAuth client credentials |
+| | `http` | the API client and its behaviour |
+| | `wait` | waiting for a long-running operation |
+| | `parallel` | the same work over several items at once |
+| 4 Start | `runner` | the entrypoint: arguments, logging, config, exit code |
+| 5 Yours | `src/<your_app>/` | uses any of the above; nothing above uses it |
+
+```mermaid
+graph TD
+    app["src/&lt;your_app&gt;"] --> runner
+    app --> http & auth & files & wait & parallel
+    runner --> config & context & logs
+    http --> logs
+    wait --> logs
+    files --> paths
+    logs --> config
+    config --> context & paths
+    http & auth & wait & parallel & files & config & logs & paths --> errors
+```
+
+**This repository is its home.** A repo started from the skeleton holds a copy. Improve it here, with a test,
+and carry the change to the copies — until it has stayed the same long enough to be promoted to an installed
+package. Do not put code for one downstream system (Business Central formats, Excel output) into it.
+
+## What is not here
+
+Excel and CSV handling, SOAP, and helpers for one downstream system. A repo that needs them carries its own.
+What several repos need but the core should not know becomes a sidecar.
+
+## What PyCharm files are in git
+
+Shared and tracked: `.idea/inspectionProfiles/`, `vcs.xml`, `modules.xml` and the `.iml` — and
+`codeStyles/` and `runConfigurations/` when a repo makes them. Per person or per machine and ignored: `workspace.xml`, `shelf/`, `tasks.xml`,
+`usage.statistics.xml`, `dictionaries/`, `dataSources/`, `httpRequests/`, and `misc.xml` (it holds the name of
+the interpreter on your machine).

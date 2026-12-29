@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "global-config-schema.json",
+  "title": "global-config.json \u2014 repo invariants",
+  "type": "object",
+  "required": [
+    "script-behavior"
+  ],
+  "patternProperties": {
+    "^_": {}
+  },
+  "additionalProperties": false,
+  "properties": {
+    "script-behavior": {
+      "type": "object",
+      "required": [
+        "parallel-workers",
+        "wait",
+        "api",
+        "apis"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "parallel-workers": {
+          "description": "How many items run_parallel works on at once; 1 = one by one.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 32
+        },
+        "api": {
+          "$ref": "#/$defs/api-base"
+        },
+        "apis": {
+          "description": "Per API, only the settings that differ from the base.",
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/api-settings"
+          }
+        },
+        "wait": {
+          "description": "Waiting for a long-running operation: how often to ask, how long to keep asking.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "poll-seconds": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "timeout-seconds": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "required": [
+            "poll-seconds",
+            "timeout-seconds"
+          ]
+        }
+      }
+    }
+  },
+  "$defs": {
+    "api-settings": {
+      "description": "Some or all of an API's behaviour settings. No other key is allowed, so a misspelled setting is refused.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "timeout-seconds": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "max-retries": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "backoff-seconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "backoff-max-seconds": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "jitter-min-factor": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "jitter-max-factor": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "requests-per-second": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "burst": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "api-base": {
+      "description": "The base: every setting is required.",
+      "$ref": "#/$defs/api-settings",
+      "required": [
+        "timeout-seconds",
+        "max-retries",
+        "backoff-seconds",
+        "backoff-max-seconds",
+        "jitter-min-factor",
+        "jitter-max-factor",
+        "requests-per-second",
+        "burst"
+      ]
+    }
+  }
+}

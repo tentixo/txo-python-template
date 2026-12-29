@@ -1,0 +1,10 @@
+{
+  "_comment": "One deployment: org 'demo', environment 'test'. Tracked because it holds no secret. The host is a placeholder that never resolves; point it at a real API.",
+  "endpoints": {
+    "example": {
+      "base-url": "https://api.example.invalid/",
+      "resource": "items",
+      "api-key-header": "X-Api-Key"
+    }
+  }
+}

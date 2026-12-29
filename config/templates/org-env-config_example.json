@@ -1,0 +1,10 @@
+{
+  "_comment": "Copy to config/{org}-{env}-config.json and fill in. Tracked unless it holds a secret. It may also override script-behavior for this one deployment, key by key.",
+  "endpoints": {
+    "example": {
+      "base-url": "https://api.example.invalid/",
+      "resource": "items",
+      "api-key-header": "X-Api-Key"
+    }
+  }
+}
