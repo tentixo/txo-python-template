@@ -15,4 +15,4 @@ Two promises every module keeps (ADR-PS005):
 - it takes every behavioural value from configuration; it carries no configuration defaults.
 """
 
-__version__ = "0.4.0"
+__version__ = "0.5.0"

@@ -33,9 +33,10 @@ class Dir(StrEnum):
     SCHEMAS = "schemas"
     DATA = "data"
     FILES = "files"
-    OUTPUT = "output"
-    LOGS = "logs"
-    TMP = "tmp"
+    OUTPUT = "output"                          # results worth keeping — tracked in git
+    GENERATED_PAYLOADS = "generated_payloads"  # what a run built to send — not tracked
+    LOGS = "logs"                              # not tracked
+    TMP = "tmp"                                # not tracked
 
 
 @dataclass(frozen=True)
@@ -79,7 +80,8 @@ class ProjectPaths:
         return self.dir(directory) / relative
 
     def ensure(self, directory: StrEnum) -> Path:
-        """Create a runtime directory (logs, output, tmp) if missing and return it."""
+        """Create a directory if missing and return it. The standard ones come with the skeleton; this is for a
+        repo's own, and for a copy that lost an empty one."""
         path = self.dir(directory)
         path.mkdir(parents=True, exist_ok=True)
         return path

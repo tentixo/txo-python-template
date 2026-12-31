@@ -14,10 +14,9 @@
 *.key
 *.pfx
 
-# Created when the code runs
-/logs/
-/output/
-/tmp/
+# Directories are not named here. A directory whose contents stay out of git holds its own .gitignore
+# (`*` and `!.gitignore`): logs/, tmp/, generated_payloads/, code_inspection/. That way the directory itself is in
+# git and on GitHub, and a line here can never hide it. output/ is tracked: what is saved there is kept.
 *.log
 
 # Python and its tools

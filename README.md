@@ -52,10 +52,18 @@ config/
   templates/                    copy these to make a new deployment's files
 schemas/               one schema per config file
 data/  files/          tracked: input you keep
+output/                tracked: results worth keeping
+generated_payloads/    not tracked: what a run built to send
+logs/  tmp/            not tracked
 sidecars/              special cases to copy when needed (OData) — not part of the core
-code_inspection/       PyCharm's inspection results, kept apart; contents ignored
-logs/  output/  tmp/   made when the code runs; ignored
+scripts/               tracked, on trial: loose scripts beside the app — here to see whether it gets used
+code_inspection/       not tracked: PyCharm's inspection results, kept apart
 ```
+
+**Tracked or not is decided inside the directory, never in the root `.gitignore`.** A directory whose contents
+stay out of git holds a `.gitignore` of its own with two lines, `*` and `!.gitignore`. So every directory is in
+git and visible on GitHub, and no line elsewhere can hide one. To make a new directory of that kind, copy the
+file. `output/` has none: what a script saves there is kept, so save throwaway results to `tmp/`.
 
 Add a directory when the repo needs it, not before.
 
@@ -156,7 +164,7 @@ save_json(paths, Dir.OUTPUT, "report.json", report, utc_suffix=True)   # output/
 ```
 
 `utc_suffix` is always stated. `True` keeps every run's file apart; `False` means this name is the latest
-result and replaces the one before.
+result and replaces the one before. `Dir.OUTPUT` is tracked in git; `Dir.TMP` and `Dir.GENERATED_PAYLOADS` are not.
 
 The standard directory names are in one place, `Dir` in `packages/txo-core/src/txo_core/paths.py`. **A repo
 that needs a directory of its own does not edit the core.** It declares its names the same way in its own

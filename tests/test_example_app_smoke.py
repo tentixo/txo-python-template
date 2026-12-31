@@ -11,7 +11,7 @@ import pytest
 from txo_core.config import load_config
 from txo_core.context import RunContext
 from txo_core.http import HttpPolicy
-from txo_core.paths import ProjectPaths
+from txo_core.paths import Dir, ProjectPaths
 from txo_core.runner import run
 
 from example_app.__main__ import APP, add_arguments, fetch, main, store
@@ -100,3 +100,14 @@ def test_the_tracked_secrets_example_holds_placeholders_only():
     example = json.loads((REPO / "config/templates/org-env-config-secrets_example.json").read_text(encoding="utf-8"))
     filled = {key: value for key, value in example.items() if not key.startswith("_") and value != "replace-me"}
     assert filled == {}, f"real values in the tracked example: {sorted(filled)} — put them in a copy, not here"
+
+
+def test_every_standard_directory_comes_with_the_skeleton():
+    """`Dir` and the skeleton say the same: a name in one without the other is a directory nobody can find."""
+    missing = [d.value for d in Dir if not (REPO / d.value).is_dir()]
+    assert missing == []
+
+
+@pytest.mark.parametrize("directory", [Dir.LOGS, Dir.TMP, Dir.GENERATED_PAYLOADS])
+def test_an_untracked_directory_holds_its_own_gitignore(directory):
+    assert (REPO / directory.value / ".gitignore").read_text(encoding="utf-8").split() == ["*", "!.gitignore"]

@@ -1,6 +1,9 @@
 """Load and save JSON and text by directory and file name.
 
     save_json(paths, Dir.OUTPUT, "report.json", data, utc_suffix=True)   ->  output/report_2026-12-29T143045Z.json
+
+Where a file goes decides whether git keeps it: output/ is tracked — save there what is worth keeping; tmp/ and
+generated_payloads/ are not.
     load_json(paths, Dir.DATA, "customers.json")
 
 - The directory is a named constant (`Dir`, or the repo's own `AppDir`), never a string or a hand-built path.
