@@ -52,5 +52,25 @@ htmlcov/
 *.iws
 .vscode/
 
+# Beads — for a repo that takes beads (`bd init`). The database and bd's machine-local files never go into git.
+# bd keeps its own .beads/.gitignore, but an older bd does not know the files a newer one writes; these lines
+# hold either way. The list and how to verify it: txo-ai, process-beads-operations §8 and process-beads-new-repo §8.
+.dolt/
+*.gate.lock*
+.beads-credential-key
+.beads.backup-pre-*/
+.beads/config.local.yaml
+.beads/dolt/
+.beads/embeddeddolt/
+.beads/proxieddb/
+.beads/backup/
+.beads/http_target.json
+.beads/http_local_metadata.json
+.beads/dolt-backup.json
+.beads/dolt-backup-state.json
+.beads/dolt-config.log
+.beads/.auto-import-issues.jsonl
+.beads/dolt-mode-migration.json
+
 # macOS
 .DS_Store

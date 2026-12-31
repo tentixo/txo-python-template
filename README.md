@@ -33,6 +33,9 @@ Needs Python 3.14 or later, [uv](https://docs.astral.sh/uv/) and, for the binary
 4. `uv sync`, then `uv run pytest -q` and `uv run ruff check .` — both must be clean before you change anything.
 5. `uv run python -m example_app demo test --dry-run` — builds config, logging and the client, calls nothing.
 6. For AI-assisted work, bring in `ai/` and `CLAUDE.md` from `txo-ai` now.
+7. If the repo will use beads, follow `txo-ai`'s new-repo runbook (`process-beads-new-repo`). The lines that keep
+   the beads database and its machine-local files out of git are already in `.gitignore`; the runbook's hygiene
+   step verifies them.
 
 ## What is where
 
